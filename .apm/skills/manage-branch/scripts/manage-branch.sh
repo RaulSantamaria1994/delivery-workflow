@@ -5,6 +5,9 @@
 
 set -euo pipefail
 
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
+
 root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   echo "No es un repositorio git." >&2
   exit 1
@@ -103,17 +106,17 @@ create_worktree() {
   fi
 
   if git show-ref --verify --quiet "refs/heads/${branch}"; then
-    git worktree add --quiet "$dir" "$branch"
+    git worktree add --quiet -- "$dir" "$branch"
     echo "Worktree ${dir} creado en la rama ${branch}, que ya existía."
   elif git show-ref --verify --quiet "refs/remotes/origin/${branch}"; then
-    git worktree add --quiet --track -b "$branch" "$dir" "origin/${branch}"
+    git worktree add --quiet --track -b "$branch" -- "$dir" "origin/${branch}"
     echo "Worktree ${dir} creado en la rama ${branch}, que ya estaba en origin."
   else
     start=$(start_point)
-    git worktree add --quiet --no-track -b "$branch" "$dir" "$start"
+    git worktree add --quiet --no-track -b "$branch" -- "$dir" "$start"
     echo "Worktree ${dir} creado en la rama ${branch} desde ${start}."
   fi
-  dir=$(cd "$dir" && pwd -P)
+  dir=$(cd -- "$dir" && pwd -P)
 
   # Una entrada que acaba en / es un repositorio anidado, como los worktrees de Claude Code: no se copia.
   while IFS= read -r -d '' entry; do

@@ -1146,7 +1146,6 @@ cd "${work}/lote"
 check "pull-changes en la copia principal sigue adelantando staging" "$pull"
 check "staging queda en origin/staging" test "$(git rev-parse staging)" = "$(git rev-parse origin/staging)"
 
-# Sin preguntas: git y ssh no esperan una respuesta que un agente no puede dar.
 real_git=$(command -v git)
 mkdir -p "${work}/git-env"
 cat >"${work}/git-env/git" <<GIT

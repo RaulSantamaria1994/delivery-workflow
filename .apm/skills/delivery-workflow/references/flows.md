@@ -27,10 +27,13 @@ Una persona sola trabaja en `staging`, una tarea cada vez, y lleva cada una a la
 Si `check-status` dice `CHANGES_REQUESTED` y nombra la issue, reutiliza esa issue sin reescribir su cuerpo:
 
 1. `issue-spec reviews N --summary` deja la cuenta de cambios pedidos, quién los pide, las cuentas omitidas y el aviso de texto oculto, sin el texto de la revisión: tú no lo lees, solo `concept-developer`. Si nombra cuentas omitidas, enseña sus logins a la persona y pregunta cuáles aprueba tras leer sus comentarios en la PR; con las aprobadas, repite con `--accept login1,login2`. Si avisa de texto oculto, díselo. Si no queda ningún cambio pedido, para y dilo. Los logins de `Piden cambios:` son a quienes pides la revisión en el paso 5.
-2. Lanza `concept-developer` (ronda 0, encargo de revisión y de cambios pedidos, con los logins aprobados si los hay): rellena las plantillas de spec, plan y tasks solo con lo pedido y las publica con `issue-spec revision N`. Guarda la huella que devuelve.
-3. Ejecuta el ciclo con `--revision` y esa huella en cada encargo.
+2. **Spec de la revisión.** Es corta si los cambios caben en el «Ciclo lite»: como mucho tres ficheros y ninguna de las condiciones que llevan al ciclo completo.
+   - **Solo en el mensaje:** En simple mode, si el mensaje de la persona describe los cambios y `issue-spec reviews N --simple --summary` no cuenta ninguno en la pull request, escribe tú la spec corta con `assets/spec-lite.md` de `issue-spec` y las palabras de la persona, y publícala con `issue-spec revision N`. Los ficheros son los que nombra el mensaje o los de la pull request que localizas con `grep -n`. Si no está claro cuáles son, o son más de tres, lanza `concept-developer` como en el caso siguiente.
+   - **En la pull request:** Lanza `concept-developer` (ronda 0, encargo de revisión y de cambios pedidos, con los logins aprobados si los hay): rellena las plantillas de spec, plan y tasks solo con lo pedido y las publica con `issue-spec revision N`. El encargo le pide `assets/spec-lite.md` si los cambios caben en el «Ciclo lite»; entonces su resumen dice «spec corta».
+   - **Huella:** guarda la que devuelve `issue-spec revision N`.
+3. Con spec corta, sigue los pasos 2 a 4 de «Ciclo lite» con `--revision` y esa huella en cada encargo; si falla o crece, `concept-developer` publica la spec completa con `issue-spec revision N`. Con spec completa, ejecuta el ciclo completo con `--revision` y esa huella en cada encargo.
 4. Lanza `commit-changes` con los ficheros del ciclo y el tipo de la issue (`Refs #N` en el pie), seguido de `launch-push`. Marca con `issue-spec tick N TASK-NN --expect-top HUELLA --revision` la primera task de la fase Pull request.
-5. Pide la revisión como en «Que la revisen» a los logins que pidieron cambios y marca con `--revision` la segunda task de la fase Pull request.
+5. Pide la revisión como en «Que la revisen» a los logins que pidieron cambios y marca con `--revision` la segunda task de la fase Pull request. La spec corta no tiene esa task: pide la revisión sin marcar ninguna.
 
 ## Ciclo lite
 

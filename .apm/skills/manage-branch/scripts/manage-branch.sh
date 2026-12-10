@@ -5,14 +5,16 @@
 
 set -euo pipefail
 
-export GIT_TERMINAL_PROMPT=0
-export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
-
 root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   echo "No es un repositorio git." >&2
   exit 1
 }
 cd "$root"
+
+export GIT_TERMINAL_PROMPT=0
+if [[ -z "${GIT_SSH_COMMAND:-}" && -z "${GIT_SSH:-}" ]] && ! git config core.sshCommand >/dev/null; then
+  export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
+fi
 
 # Rama base: GIT_WORKFLOW_BASE, staging si existe en origin, o la rama por defecto de origin.
 detect_base() {

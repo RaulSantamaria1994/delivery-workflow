@@ -1167,6 +1167,11 @@ check "pull-changes hace fetch sin preguntas" grep -qx 'fetch prompt=0 ssh=ssh -
 GIT_SSH_COMMAND="ssh -i propia" PATH="${work}/git-env:${PATH}" "$pull" >/dev/null 2>&1
 check "pull-changes respeta el GIT_SSH_COMMAND de la persona" grep -qx 'fetch prompt=0 ssh=ssh -i propia' "$FAKE_GIT_ENV"
 : >"$FAKE_GIT_ENV"
+git config core.sshCommand "ssh -i configurada"
+env -u GIT_SSH_COMMAND PATH="${work}/git-env:${PATH}" "$pull" >/dev/null 2>&1
+git config --unset core.sshCommand
+check "pull-changes respeta el core.sshCommand de la persona" grep -qx 'fetch prompt=0 ssh=' "$FAKE_GIT_ENV"
+: >"$FAKE_GIT_ENV"
 (cd "$wt" && env -u GIT_SSH_COMMAND PATH="${work}/git-env:${PATH}" "${skills}/launch-push/scripts/launch-push.sh" >/dev/null 2>&1)
 check "launch-push sube sin preguntas" grep -qx 'push prompt=0 ssh=ssh -o BatchMode=yes' "$FAKE_GIT_ENV"
 : >"$FAKE_GIT_ENV"

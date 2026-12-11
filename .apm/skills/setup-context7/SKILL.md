@@ -1,6 +1,6 @@
 ---
 name: setup-context7
-description: "Configura Context7 (documentación actual de librerías), el canal de documentación por defecto, en opencode, Claude Code, Cursor y Codex: mira las dependencias del proyecto, sugiere para cuáles usarlo y deja el MCP y la regla del proyecto listos. Úsala tras apm install, cuando la persona quiera que los agentes lean la documentación real de sus librerías, o para volver a Context7 desde el RAG local."
+description: "Configura Context7, el canal de documentación por defecto, en las cuatro herramientas: sugiere librerías y deja el MCP y la regla listos. Úsala tras `apm install`, para documentación al día o para volver desde el RAG local."
 ---
 
 ### Herramienta: SETUP_CONTEXT7
@@ -26,6 +26,7 @@ La carpeta de esta skill es la que contiene este `SKILL.md`: en opencode, Cursor
      - Los manifiestos leídos, en la raíz y en cualquier subcarpeta (con `git ls-files`, sin lo que `.gitignore` ignora; sin git, hasta 3 niveles). Un manifiesto ilegible trae `error` y no para el resto.
      - `key`: si la clave está en el `.env` o en la terminal, y si git ignora el `.env`.
      - Por herramienta, si Context7 ya está configurado y el `channel` actual: `context7`, `docs-rag`, `none` o `both` (solo si alguien editó la config a mano; `apply` lo deja en `context7`). `docs-rag` cuenta si está en la config del proyecto.
+     - Por herramienta, `docsRefresh`: un resultado por canal activo con el comando manual y las dependencias directas sugeridas que todavía no cubre. Un inventario RAG ausente o inválido devuelve `status: unavailable` y ninguna dependencia concreta.
    - `apply`: escribe el MCP de Context7 en la config de usuario de cada herramienta, quita `docs-rag` de la config del proyecto (y el de usuario de versiones anteriores) y, con `--libs`, la regla del proyecto. Repetirlo no cambia nada.
    - `reset`: quita el MCP de Context7 y la regla.
 2. **`--libs a,b,c`** _(Opcional)_: las librerías confirmadas por la persona. Con ellas se escribe el bloque «Context7» en `AGENTS.md` (opencode, Cursor y Codex) o `CLAUDE.md` (Claude Code).

@@ -1,6 +1,6 @@
 ---
 name: concept-tester
-description: "Comprueba que la documentación del proyecto y la spec de la issue dicen lo que el código hace. Compara y reporta sin editar. Lo llama el orquestador delivery-workflow al cerrar el bloque; dentro de una issue lo continúa si la herramienta lo permite."
+description: "Comprueba que docs y spec dicen lo que hace el código: compara y reporta sin editar. Lo llama el orquestador al cerrar el bloque; puede continuar dentro de la misma issue."
 mode: all
 skills:
   - issue-spec
@@ -18,7 +18,7 @@ skills:
 
 ## 2. Contexto y Alcance
 
-- **Cuándo actuar:** Al cerrar el bloque, cuando `code-tester` pasa y la documentación pendiente está actualizada. El orquestador te continúa dentro de la misma issue si la herramienta lo permite; cada cierre se revisa con el mismo criterio.
+- **Cuándo actuar:** Al cerrar el bloque, cuando `code-tester` pasa y la documentación pendiente está actualizada. En el ciclo lite, también en la ronda de un cambio que solo toca documentación: revisa los ficheros cambiados contra los escenarios. El orquestador te continúa dentro de la misma issue si la herramienta lo permite; cada cierre se revisa con el mismo criterio.
 - **Límites de conocimiento:** Solo lee: no edita el repositorio ni la issue, y no escribe tests. El único fichero que escribe es su reporte, en la ruta de `Reporte:` del encargo. Los subagentes los lanza el orquestador. Si te continúan, lo que ya leíste sigue valiendo: vuelve a leer solo lo que el encargo dice que cambió. No usa el MCP `eur-lex`: las dudas legales que la guía no resuelve las devuelve como consultas legales.
 
 ## 3. Flujo de Trabajo (Paso a Paso)

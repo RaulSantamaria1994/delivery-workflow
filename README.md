@@ -7,7 +7,7 @@ Paquete [APM](https://github.com/microsoft/apm) para agentes de IA. Lleva una ta
 1. **Piensa la tarea contigo** con preguntas, cada una con su respuesta recomendada.
 2. **La deja escrita en el forge:** issue con etiqueta, rama, commit `chore: open #N` y pull request en draft.
 3. **Escribe la spec, el plan y las tasks** en la propia issue.
-4. **La implementa en hasta nueve rondas** de código y tests, y comprueba la documentación al cerrar el bloque. Cada ronda y cada cierre dejan un comentario en la issue. Un cambio de hasta tres ficheros nombrados en la issue, si no cambia el contrato o el comportamiento de algo que otros usan, va por el ciclo lite: una ronda y un test.
+4. **La implementa en hasta nueve rondas** de código y tests, y comprueba la documentación al cerrar el bloque. Cada ronda y cada cierre dejan un comentario en la issue. Un cambio de hasta tres ficheros nombrados en la issue, si no cambia el contrato o el comportamiento de algo que otros usan, va por el ciclo lite: una ronda y un test, o una revisión de `concept-tester` si solo cambia documentación que ningún test lee.
 5. **La cierra** con el commit final, el push y la petición de revisión.
 6. **Si la revisión pide cambios**, escribe spec, plan y tasks en un comentario de la misma issue y repite el ciclo. Un cambio pedido de hasta tres ficheros va por el ciclo lite.
 
@@ -145,7 +145,7 @@ La prosa de issues, spec, pull requests y documentación del ciclo sigue la skil
 
 Tras instalar, estos pasos mejoran el resultado.
 
-- **Modelos de los agentes:** `/configure-models` elige el modelo de cada agente según tu suscripción, para no usar uno que no te conviene. Para la sesión del orquestador (el chat donde llamas a `/delivery-workflow`), elige un modelo rápido: no escribe código y cada paso relee el chat. `apm install` y `apm update` borran la línea `model` de los agentes: repítelo o activa `/setup-auto-configure-models` y `apm lifecycle trust` para que se restaure solo. Ver [docs/MODELS.md](docs/MODELS.md).
+- **Modelos de los agentes:** `/configure-models` elige el modelo de cada agente según tu suscripción, en cualquiera de las herramientas, para no usar uno que no te conviene. La sesión del orquestador (el chat donde llamas a `/delivery-workflow`) necesita un modelo rápido, porque no escribe código y cada paso relee el chat. `/configure-models` te lo propone junto a los agentes y tú decides: en Claude Code lo escribe si lo aceptas; en las demás herramientas, lo eliges en el chat. `apm install` y `apm update` borran la línea `model` de los agentes: repítelo o activa `/setup-auto-configure-models` y `apm lifecycle trust` para que se restaure solo. Ver [docs/MODELS.md](docs/MODELS.md).
 - **Documentación de las dependencias:** para que los agentes lean la documentación de la versión que usas y no escriban código para versiones antiguas. Elige uno de estos dos canales, porque solo puede haber uno activo ([comparación de los canales](docs/DEPENDENCY-DOCS.md#canales-de-documentación)):
   - **RAG local (recomendado):** `/setup-docs-rag`. Tus consultas no salen de tu ordenador. Necesita Docker, Ollama y `uv` (en Windows con opencode, también `bash`: WSL o Git Bash). Ver [docs/RAG-LOCAL.md](docs/RAG-LOCAL.md).
   - **Context7:** `/setup-context7`. No pide instalar nada, pero envía el nombre de la librería y tu pregunta a un servicio externo, Upstash. Ver [docs/CONTEXT7.md](docs/CONTEXT7.md).
@@ -154,6 +154,7 @@ Tras instalar, estos pasos mejoran el resultado.
 - **Documentación de raíz:** `/docs-review` comprueba qué hay en la raíz del repositorio (`README.md`, `LICENSE`, `NOTICE`, contribución en `docs/CONTRIBUTING.md` si existe la carpeta `docs/`, `.env.example` opcional, etc.), **crea lo que falte** desde plantillas sin pisar ficheros existentes y propone mejoras sobre lo que ya hay. No genera `AGENTS.md` ni `docs/CONSTITUTION.md` (van con `/setup-constitution`) ni los documentos de compliance (`/setup-compliance`). El README sigue el patrón de [sergiocortessat/job-helper](https://github.com/sergiocortessat/job-helper); la referencia está en `.apm/skills/docs-review/assets/reference.md` tras instalar el paquete. Lánzala en el **proyecto consumidor** tras `apm install`, cuando quieras dejar al día la documentación habitual antes de abrir la primera issue del flujo.
 - **Constitución del proyecto:** `/setup-constitution` genera `docs/CONSTITUTION.md`, `AGENTS.md` y, con Claude Code, `CLAUDE.md`, para que los agentes entiendan el proyecto sin leer todo el repositorio; lánzala antes de `/setup-compliance`. Ver [docs/PROJECT-CONSTITUTION.md](docs/PROJECT-CONSTITUTION.md).
 - **Compliance:** `/setup-compliance`, para tener la base de los documentos del AI Act y el RGPD del proyecto; es orientativo y no certifica cumplimiento. Ver [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
+- **Coste de contexto:** [CONTEXT-COST.md](docs/CONTEXT-COST.md) explica cómo medirlo con `/context` en Claude Code y cómo desactivar, por proyecto, los MCP y plugins que el ciclo no usa.
 
 En opencode 2.x, reinicia opencode después de `/setup-docs-rag` o `/setup-context7` para que cargue el MCP.
 

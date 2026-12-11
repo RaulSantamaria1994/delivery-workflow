@@ -436,18 +436,56 @@ git update-ref -d refs/remotes/origin/staging
 check "check-status simple avisa si falta staging" bash -c "'$check_status' | grep -q '^Mode: simple. Falta la rama staging'"
 git fetch -q origin
 
-# pull-changes --simple: adelanta staging y cambia a ella.
+# pull-changes --simple: adelanta staging solo si puede cambiar a ella.
 pull="${skills}/pull-changes/scripts/pull-changes.sh"
-git switch -q -c staging origin/staging 2>/dev/null || git switch -q staging
-git commit -q --allow-empty -m "chore: advance staging"
-git push -q origin staging
-git reset -q --hard HEAD~1
-git switch -q main
+git branch -q staging origin/staging
+pull_staging_before=$(git rev-parse refs/heads/staging)
+printf 'remote-change\n' >>"${work}/solo-admin/.gitignore"
+git -C "${work}/solo-admin" -c user.email=test@example.com -c user.name=Test commit -qam "chore: advance staging"
+pull_remote_after=$(git -C "${work}/solo-admin" rev-parse HEAD)
+git -C "${work}/solo-admin" push -q origin staging
+
 check "pull-changes rechaza un argumento desconocido" bash -c "! '$pull' --otro 2>/dev/null"
+
+printf 'local-staged\n' >>.gitignore
+git add .gitignore
+printf 'local-unstaged\n' >>.gitignore
+pull_main_before=$(git rev-parse HEAD)
+pull_index_before=$(git ls-files --stage)
+pull_file_before=$(git hash-object .gitignore)
+
+check_pull_rejection() {
+  local scenario=$1 expected_staging=$2
+  check "pull-changes --simple falla por conflicto (${scenario})" bash -c "! '$pull' --simple"
+  check "pull-changes actualiza origin/staging al hacer fetch (${scenario})" test "$(git rev-parse origin/staging)" = "$pull_remote_after"
+  check "pull-changes conserva HEAD en main (${scenario})" test "$(git symbolic-ref --short HEAD) $(git rev-parse HEAD)" = "main ${pull_main_before}"
+  check "pull-changes conserva la referencia local de staging (${scenario})" test "$(git rev-parse --quiet --verify refs/heads/staging)" = "$expected_staging"
+  check "pull-changes conserva el índice (${scenario})" test "$(git ls-files --stage)" = "$pull_index_before"
+  check "pull-changes conserva el archivo (${scenario})" test "$(git hash-object .gitignore)" = "$pull_file_before"
+}
+
+check_pull_rejection "con staging local" "$pull_staging_before"
+check "pull-changes sin --simple adelanta staging con cambios en main" "$pull"
+check "pull-changes sin --simple conserva la rama actual" test "$(git symbolic-ref --short HEAD)" = main
+check "pull-changes sin --simple actualiza staging" test "$(git rev-parse refs/heads/staging)" = "$pull_remote_after"
+git branch -q -D staging
+check_pull_rejection "sin staging local" ""
+
+git restore --source=HEAD --staged --worktree .gitignore
+printf 'local-compatible\n' >pull-compatible.txt
+git add pull-compatible.txt
+check "pull-changes --simple crea staging si el cambio es posible" "$pull" --simple
+check "pull-changes --simple crea staging en origin/staging y cambia a ella" test "$(git symbolic-ref --short HEAD) $(git rev-parse HEAD)" = "staging ${pull_remote_after}"
+
+git switch -q main
+git branch -q -f staging "$pull_staging_before"
 check "pull-changes --simple rechaza otra rama base" bash -c "! GIT_WORKFLOW_BASE=main '$pull' --simple 2>/dev/null"
 check "pull-changes --simple funciona" "$pull" --simple
 check "pull-changes --simple deja la rama en staging" test "$(git rev-parse --abbrev-ref HEAD)" = staging
 check "pull-changes --simple adelanta staging" test "$(git rev-parse HEAD)" = "$(git rev-parse origin/staging)"
+check "pull-changes --simple conserva cambios compatibles" test "$(git status --porcelain -- pull-compatible.txt)" = 'A  pull-compatible.txt'
+check "pull-changes --simple conserva el contenido compatible" test "$(cat pull-compatible.txt)" = local-compatible
+git restore --source=HEAD --staged --worktree pull-compatible.txt
 
 # manage-empty-commit --simple: solo en staging.
 empty="${skills}/manage-empty-commit/scripts/manage-empty-commit.sh"
@@ -1091,7 +1129,9 @@ check "el worktree tiene las skills de la copia principal" test -f "${wt}/.claud
 check "el worktree tiene los agentes de la copia principal" test -f "${wt}/.claude/agents/demo.agent.md"
 check "el worktree no copia los worktrees de la herramienta" test ! -e "${wt}/.claude/worktrees"
 check "el worktree no copia repositorios anidados" test ! -e "${wt}/apm_modules"
-check "el worktree enlaza el .env" test "$(cat "${wt}/.env")" = 'FORGE_TOKEN=lote'
+check "el worktree no conserva una copia del .env" bash -c "test ! -e '${wt}/.env' || test -L '${wt}/.env'"
+echo 'FORGE_TOKEN=lote-actualizado' >.env
+check "el worktree lee el .env actualizado" bash -c "cd '${wt}' && source '${skills}/check-status/scripts/gh.sh' && load_github_token && test \"\$GH_TOKEN\" = lote-actualizado"
 check "el worktree queda sin cambios" test -z "$(git -C "$wt" status --porcelain)"
 check "manage-branch --worktree dice el comando de las dependencias" bash -c "'$branch_sh' 13 fix lote-dos --worktree | grep -qx 'Dependencias: npm ci'"
 check "manage-branch --worktree con la rama ya en un worktree sale con 0" bash -c "'$branch_sh' 12 feat lote-uno --worktree | grep -qx \"Worktree: \$(cd '$wt' && pwd -P)\""

@@ -34,6 +34,7 @@ test("concept_developer_usa_spec_lite_si_cabe", () => {
   const entry = agent.split("**Cambios pedidos:**")[1]?.split("\n")[0] ?? "";
   assert.match(entry, /usa `assets\/spec-lite\.md` en vez de las plantillas completas/);
   assert.match(entry, /«spec corta» en la línea 2 de tu resumen/);
+  assert.match(entry, /comportamiento observable de algo que se usa fuera de su módulo/);
 });
 
 test("spec_corta_sigue_el_ciclo_lite_con_revision", () => {

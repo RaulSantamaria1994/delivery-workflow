@@ -41,7 +41,8 @@ Para una tarea de cualquier tipo cuyo cambio toca como mucho tres ficheros nombr
 
 - trata datos personales y `docs/CONSTITUTION.md` tiene la sección `## Datos personales`;
 - añade una dependencia;
-- cambia una decisión de `docs/ARCHITECTURE.md`.
+- cambia una decisión de `docs/ARCHITECTURE.md`;
+- cambia el contrato (parámetros, firma, retorno o errores) o el comportamiento observable de algo que se usa fuera de su módulo: un método de dominio, una ruta HTTP, un comando o un evento.
 
 1. **Spec corta:** Escríbela tú, sin `concept-developer`, con `assets/spec-lite.md` de `issue-spec`: de uno a tres requisitos, cada uno con su escenario, y tres tasks (el cambio, su comprobación y el commit). Guárdala con `issue-spec write` (`--spec`, `--plan` y `--tasks`). La task del cambio es de `code-developer` si toca código o configuración, y de `concept-developer` si solo toca documentación.
 2. **Una ronda:** Lanza el agente de la task del cambio y un `code-tester` nuevo. Si pasa, cierra la ronda con `issue-spec close-round N FICHERO TASK-01 TASK-02 --expect-top HUELLA` (comentario `<!-- Ronda 1 -->` con su línea `Tasks:`).

@@ -15,9 +15,6 @@ const readSkill = () =>
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");
 const AGENTS = join(root, ".apm/agents");
-// El cierre del bloque (pasos 3.1 a 3.7) vive en references/cycle-close.md; SKILL.md solo lo enlaza.
-const CLOSE = join(referencesDir, "cycle-close.md");
-const readClose = () => readFileSync(CLOSE, "utf8");
 
 const CYCLE_AGENTS = [
   "code-developer.agent.md",
@@ -124,8 +121,7 @@ test("cierre_lee_solo_fragmentos", () => {
   const skill = readFileSync(SKILL, "utf8");
   const conceptDev = readFileSync(join(AGENTS, "concept-developer.agent.md"), "utf8");
   const conceptTest = readFileSync(join(AGENTS, "concept-tester.agent.md"), "utf8");
-  const close = readClose();
-  assert.match(skill, /3\. \*\*Cierre del bloque:\*\* No gasta ronda\.[^\n]*`references\/cycle-close\.md`/);
+  const close = skill.split("3. **Cierre del bloque:**")[1].split("4. **Consultas legales:**")[0];
 
   for (const [name, text] of [["orquestador", close], ["concept-developer", conceptDev], ["concept-tester", conceptTest]]) {
     assert.match(text, /`grep -n`/, `${name}: localiza líneas sin volcar documentos`);
@@ -140,8 +136,7 @@ test("cierre_lee_solo_fragmentos", () => {
 test("cierre_limita_llamadas", () => {
   const skill = readFileSync(SKILL, "utf8");
   const flows = readFileSync(join(referencesDir, "flows.md"), "utf8");
-  const close = readClose();
-  assert.match(skill, /Un cierre lanza como mucho dos `concept-developer` y dos `concept-tester`/);
+  const close = skill.split("3. **Cierre del bloque:**")[1].split("4. **Consultas legales:**")[0];
 
   assert.match(close, /`concept-developer` \*\*en sesión nueva\*\*, una sola vez/);
   assert.match(close, /`concept-developer` \*\*una sola vez más en este cierre\*\*/);
@@ -155,7 +150,11 @@ test("cierre_limita_llamadas", () => {
   assert.match(close, /El `concept-developer` del paso 3\.7 cuenta como la primera llamada del cierre siguiente, no como una extra/);
 });
 
-const closeStep7 = () => readClose().split("\n7. ")[1];
+const closeStep7 = () => {
+  const skill = readFileSync(SKILL, "utf8");
+  const close = skill.split("3. **Cierre del bloque:**")[1].split("4. **Consultas legales:**")[0];
+  return close.split("\n   7. ")[1];
+};
 
 test("cierre_fallo_de_documentacion_se_corrige_en_3_7", () => {
   const step7 = closeStep7();
@@ -167,7 +166,7 @@ test("cierre_fallo_de_documentacion_se_corrige_en_3_7", () => {
   assert.match(step7, /sin otro `concept-developer` por esas comprobaciones/);
   assert.match(step7, /Tras una corrección hecha en la llamada, la ronda siguiente es solo el cierre nuevo: no lanza `code-developer` ni `code-tester`, y gasta ronda/);
   assert.match(step7, /- \*\*Contexto:\*\* Antes de lanzar `concept-developer`, resume en pocas líneas la huella, las tasks pendientes, las comprobaciones fallidas, las observaciones anotadas, las respuestas legales y el primer `CL-NN` libre/);
-  const step2 = readClose().split("\n2. ")[1].split("\n")[0];
+  const step2 = readFileSync(SKILL, "utf8").split("3. **Cierre del bloque:**")[1].split("\n   2. ")[1].split("\n")[0];
   assert.match(step2, /que revisa el bloque entero; tras una corrección hecha en la llamada del paso 3\.7, solo los ficheros y secciones que esa llamada cambió\./);
   assert.match(failed, /Si el encargo viene del cierre del bloque \(paso 3\.7\) y todas las comprobaciones fallidas piden cambiar solo documentación, la spec o el plan, corrígelas en esta misma llamada, sin añadir task/);
   assert.match(failed, /lista los ficheros y secciones que cambias para que el cierre siguiente los revise/);
@@ -379,9 +378,9 @@ test("encargo_de_ronda_0_nombra_ficheros_sin_rangos", () => {
 // Limpieza del contexto y fichero de reporte: pasos 2.3, 2.4, 2.5, 3.1, 3.3 y 3.7 de «Ciclo completo».
 const cycleText = () => readFileSync(SKILL, "utf8").split("#### Ciclo completo")[1] ?? "";
 const roundsText = () => cycleText().split("2. **Rondas de código:**")[1]?.split("3. **Cierre del bloque:**")[0] ?? "";
-const closeText = () => readClose();
-// Un paso numerado de una sección: la línea que empieza por «N. », con o sin sangría.
-const step = (section, n) => section.match(new RegExp(`^[ \\t]*${n}\\. (.*)$`, "m"))?.[1] ?? "";
+const closeText = () => cycleText().split("3. **Cierre del bloque:**")[1]?.split("4. **Consultas legales:**")[0] ?? "";
+// Un paso numerado de una sección: la línea que empieza por «   N. ».
+const step = (section, n) => section.match(new RegExp(`^\\s+${n}\\. (.*)$`, "m"))?.[1] ?? "";
 const CONSERVA_ADEMAS = ["las observaciones anotadas", "las respuestas legales", "el primer `CL-NN` libre"];
 
 function assertCleansContext(name, text, keeps, drops) {

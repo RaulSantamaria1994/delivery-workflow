@@ -13,23 +13,30 @@ test("delivery-workflow/SKILL.md pesa menos de 21762 bytes", () => {
   assert.ok(statSync(at(".apm/skills/delivery-workflow/SKILL.md")).size < 21762);
 });
 
-test("el detalle de cada momento va a references y SKILL.md dice cuándo leerlo", () => {
-  const cases = [
-    ["delivery-workflow", "references/cycle-close.md", /Al llegar, lee y sigue `references\/cycle-close\.md`/],
-    ["delivery-workflow", "references/encargo.md", /El patrón de parseo y la correlación con los comentarios de la issue están en `references\/encargo\.md`/],
-    ["review-pr", "references/presentation.md", /`references\/presentation\.md`; léela una vez, antes del primero/],
-    ["review-pr", "references/comments.md", /según `references\/comments\.md`/],
-    ["review-pr", "references/red-checks.md", /\*\*`rojo`\*\*: lee y sigue `references\/red-checks\.md` y para/],
-    ["check-status", "references/errors.md", /lee `references\/errors\.md` y sigue el caso que aplica/],
-  ];
-  for (const [skill, reference, pointer] of cases) {
-    assert.ok(existsSync(at(`.apm/skills/${skill}/${reference}`)), `${skill}/${reference}`);
-    assert.match(read(`.apm/skills/${skill}/SKILL.md`), pointer, `${skill} enlaza ${reference}`);
+test("las skills se acortan en su propio SKILL.md, sin mandar su texto a references", () => {
+  // Se recorta prosa, no se mueve: cada SKILL.md conserva sus secciones.
+  for (const moved of [
+    "delivery-workflow/references/cycle-close.md",
+    "delivery-workflow/references/encargo.md",
+    "review-pr/references",
+    "check-status/references",
+  ]) {
+    assert.ok(!existsSync(at(`.apm/skills/${moved}`)), moved);
   }
-  // Las consultas legales ya no se repiten en SKILL.md: están solo en flows.md.
-  const skill = read(".apm/skills/delivery-workflow/SKILL.md");
-  assert.doesNotMatch(skill, /Un `legal-advisor` nuevo/);
-  assert.match(skill, /lee y sigue «Consultas legales» de `references\/flows\.md`/);
+  const workflow = read(".apm/skills/delivery-workflow/SKILL.md");
+  for (const kept of ["3. **Cierre del bloque:**", "4. **Consultas legales:**", "Un `legal-advisor` nuevo", "Patrón de parseo"]) {
+    assert.ok(workflow.includes(kept), `delivery-workflow: ${kept}`);
+  }
+  const review = read(".apm/skills/review-pr/SKILL.md");
+  for (const kept of ["#### Cómo se presenta", "#### Dónde va cada comentario", "#### Checks en rojo"]) {
+    assert.ok(review.includes(kept), `review-pr: ${kept}`);
+  }
+  assert.ok(statSync(at(".apm/skills/review-pr/SKILL.md")).size < 16268, "review-pr más corto que en staging");
+  const status = read(".apm/skills/check-status/SKILL.md");
+  for (const kept of ["**Si falta el token del forge**", "**Si la red está bloqueada**", "**Si `Modelos:` dice"]) {
+    assert.ok(status.includes(kept), `check-status: ${kept}`);
+  }
+  assert.ok(statSync(at(".apm/skills/check-status/SKILL.md")).size < 7070, "check-status más corto que en staging");
 });
 
 test("review-pr se lanza siempre en un chat nuevo", () => {

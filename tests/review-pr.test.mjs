@@ -521,7 +521,10 @@ test("el paquete trae la skill sin la plantilla de la GitHub Action", () => {
 });
 
 test("la skill presenta un resumen con el arreglo y un problema cada vez", () => {
-  const text = readFileSync(join(skill, "SKILL.md"), "utf8");
+  // El resumen está en SKILL.md; la forma de cada problema, en references/presentation.md, que se lee en el paso 5.
+  const main = readFileSync(join(skill, "SKILL.md"), "utf8");
+  assert.match(main, /`references\/presentation\.md`; léela una vez, antes del primero/);
+  const text = `${main}\n${readFileSync(join(skill, "references/presentation.md"), "utf8")}`;
   assert.ok(text.includes("| Nº | Qué puede pasarte | Cómo se arregla | Importancia |"));
   const parts = ["**El problema**", "**Un ejemplo**", "| Qué hace hoy | Qué debería hacer |", "**Por qué ocurre**", "**Cómo se arregla**", "**¿Qué hacemos?**"];
   const positions = parts.map((part) => text.indexOf(part));

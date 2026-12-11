@@ -706,8 +706,8 @@ check "apm.yml no usa latest" bash -c "! grep -q 'eur-lex-mcp-server@latest' '${
 # delivery-workflow: consultas legales sin gastar ronda.
 dw="${work}/delivery-workflow.md"
 cat "${skills}/delivery-workflow/SKILL.md" "${skills}"/delivery-workflow/references/*.md >"$dw"
-check "delivery-workflow llama a legal-advisor sin gastar ronda" bash -c "grep -qF '**Consultas legales:**' '$dw' && grep -qF 'No gasta ronda' '$dw' && grep -qF 'Un \`legal-advisor\` nuevo' '$dw'"
-check "delivery-workflow pasa las respuestas a concept-developer" grep -qF '`concept-developer` con la ronda actual (0 si viene de la spec), las respuestas de `legal-advisor`' "$dw"
+check "delivery-workflow llama a legal-advisor sin gastar ronda" bash -c "grep -qF '**Consultas legales:**' '$dw' && grep -qF 'No gasta ronda' '$dw' && grep -qF 'un \`legal-advisor\` nuevo' '$dw'"
+check "delivery-workflow pasa las respuestas a concept-developer" grep -qF '`concept-developer` con la ronda actual (`0` si viene de la spec), las respuestas de `legal-advisor`' "$dw"
 check "delivery-workflow nombra las consultas en el comentario de la ronda" grep -qF "los ids de las consultas legales" "$dw"
 check "delivery-workflow pasa el primer id CL-NN libre a los dos agentes" grep -qF 'el encargo de `concept-developer` y de `concept-tester` lleva el primer id libre, que empieza en `CL-01`' "$dw"
 for agent in concept-developer concept-tester; do
@@ -720,7 +720,7 @@ check "delivery-workflow corrige en el paso 3.7 lo de solo documentación sin ta
 check "delivery-workflow mantiene la task de code-developer si el fallo pide código" grep -qF 'Si alguna pide cambiar código o tests, también si se mezclan con documentación, añade la task de `code-developer`' "$dw"
 check "concept-developer distingue la comprobación fallida del paso 3.7" bash -c "grep -qF 'corrígelas en esta misma llamada, sin añadir task' '${package}/.apm/agents/concept-developer.agent.md' && grep -qF 'Con comprobaciones fallidas de una ronda de código no cambia' '${package}/.apm/agents/concept-developer.agent.md'"
 for agent in code-developer code-tester concept-developer concept-tester; do
-  check "${agent} escribe el reporte en Reporte: y devuelve 5 líneas" bash -c "grep -qF 'reporte completo en el fichero de la línea \`Reporte:\` del encargo, fuera del repositorio' '${package}/.apm/agents/${agent}.agent.md' && grep -qF 'como mucho 5 líneas' '${package}/.apm/agents/${agent}.agent.md' && grep -qF 'devuelve el reporte completo en el chat y di por qué' '${package}/.apm/agents/${agent}.agent.md'"
+  check "${agent} escribe el reporte en Reporte:, lo publica y devuelve 10 líneas" bash -c "grep -qF 'reporte completo en el fichero de la línea \`Reporte:\` del encargo, fuera del repositorio' '${package}/.apm/agents/${agent}.agent.md' && grep -qF 'como mucho 10 líneas' '${package}/.apm/agents/${agent}.agent.md' && grep -qF 'devuelve el reporte completo en el chat y di por qué' '${package}/.apm/agents/${agent}.agent.md'"
 done
 check "concept-tester solo escribe su reporte" grep -qF 'El único fichero que escribe es su reporte' "${package}/.apm/agents/concept-tester.agent.md"
 check "delivery-workflow abre el encargo de cierre de documentación en sesión nueva" grep -qF 'El encargo de documentación final del cierre (paso 3.1) es la excepción: se abre siempre en sesión nueva' "$dw"
@@ -749,7 +749,7 @@ check "delivery-workflow limpia el contexto entre rondas, antes del cierre y ant
 check "delivery-workflow conserva el estado final antes del cierre" grep -qF 'el estado final (número de la última ronda y su veredicto)' "$dw"
 check "delivery-workflow descarta el reporte del concept-tester que falló antes del paso 3.7" bash -c 'grep -qF "no vuelvas a usar el reporte del \`concept-tester\` que falló" "$1" && grep -qF "su diff" "$1"' _ "$dw"
 check "delivery-workflow pide Reporte: en el encargo de los cuatro agentes del ciclo, con ruta por llamada y vuelta al chat" bash -c 'grep -qF "El encargo a \`code-developer\`, \`code-tester\`, \`concept-developer\` y \`concept-tester\` añade una línea \`Reporte: <ruta>\`" "$1" && grep -qF "uno por llamada" "$1" && grep -qF "\`<tmp>/delivery-<N>-r<ronda>-<paso>/<agente>.md\`" "$1" && grep -qF "sufijo \`-2\`" "$1" && grep -qF "devuelve el reporte completo en el chat" "$1"' _ "$dw"
-check "delivery-workflow lee las listas del fichero de reporte en los pasos 2.3 y 3.3, con vuelta al chat" bash -c '[[ $(grep -cF "lee el fichero de la línea \`Reporte:\` del encargo: las listas no caben en las 5 líneas. Si ese fichero no existe o el agente devolvió el reporte completo en el chat, las toma de su respuesta" "$1") -ge 2 ]] && grep -qF "Construye el comentario \`<!-- Ronda N -->\` con las 5 líneas de cada agente" "$1" && grep -qF "Construye el comentario \`<!-- Cierre -->\` con las 5 líneas de cada agente" "$1"' _ "$dw"
+check "delivery-workflow toma las listas de lo que devuelve cada agente en los pasos 2.3 y 3.3, con el fichero solo si no caben" bash -c '[[ $(grep -cF "No leas el fichero de la línea \`Reporte:\` del encargo: solo si el agente dice que sus hallazgos no caben en lo que devolvió, toma de ese fichero los que faltan. Si ese fichero no existe o el agente devolvió el reporte completo en el chat, las toma de su respuesta" "$1") -ge 2 ]] && grep -qF "Construye el comentario \`<!-- Ronda N -->\` con las líneas que devolvió cada agente" "$1" && grep -qF "Construye el comentario \`<!-- Cierre -->\` con las líneas que devolvió cada agente" "$1"' _ "$dw"
 check "delivery-workflow no cita ids de la spec de una issue" bash -c "! grep -qE '\\b(RF|RNF|CB|H)-[0-9]{2}\\b' '$dw'"
 
 # setup-discord-notifications: skill instalable y apagada por defecto.

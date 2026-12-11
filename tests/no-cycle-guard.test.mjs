@@ -90,7 +90,9 @@ test("check_status_no_escribe_la_linea_de_guardia", () => {
     skill,
     /los modelos de los agentes de la herramienta activa \(`Modelos:`: sin configurar, configurado o desincronizado; si no se detecta la herramienta, dice cómo fijar `GIT_WORKFLOW_TOOL`\), el remoto con los commits/,
   );
-  assert.match(skill, /\*\*Si `Modelos:` dice/);
+  // Los casos de cada línea se leen a demanda en references/errors.md.
+  assert.match(skill, /`Modelos:` sin configurar o desincronizado[^\n]*`references\/errors\.md`/);
+  assert.match(read(".apm/skills/check-status/references/errors.md"), /\*\*Si `Modelos:` dice/);
   assert.match(script, /^[ \t]*echo "Último commit: /m);
 });
 

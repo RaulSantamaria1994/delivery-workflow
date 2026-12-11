@@ -190,7 +190,7 @@ const formatting = (agent) => {
   return text.split(/\d+\. \*\*Formateo:\*\*/)[1].split("\n\n## ")[0];
 };
 
-test("agentes_del_ciclo_devuelven_cinco_lineas_y_reporte", () => {
+test("agentes_del_ciclo_devuelven_diez_lineas_y_reporte", () => {
   for (const agent of REPORT_AGENTS) {
     const f = formatting(agent);
     assert.match(f, /reporte completo en el fichero de la línea `Reporte:` del encargo, fuera del repositorio/, agent);

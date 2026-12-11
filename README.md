@@ -9,7 +9,7 @@ Paquete [APM](https://github.com/microsoft/apm) para agentes de IA. Lleva una ta
 3. **Escribe la spec, el plan y las tasks** en la propia issue.
 4. **La implementa en hasta nueve rondas** de código y tests, y comprueba la documentación al cerrar el bloque. Cada ronda y cada cierre dejan un comentario en la issue, y cada agente del ciclo deja ahí su reporte, que el comentario de la ronda enlaza. Un cambio de hasta tres ficheros nombrados en la issue va por el ciclo lite: una ronda y un test, o una revisión de `concept-tester` si solo cambia documentación que ningún test lee.
 5. **La cierra** con el commit final, el push y la petición de revisión.
-6. **Si la revisión pide cambios**, escribe spec, plan y tasks en un comentario de la misma issue y repite el ciclo.
+6. **Si la revisión pide cambios**, escribe spec, plan y tasks en un comentario de la misma issue y repite el ciclo. Un cambio pedido de hasta tres ficheros va por el ciclo lite.
 
 Se para cuando falta un dato necesario para la spec o para identificar a los revisores, si aparece un secreto o si falla la novena ronda o su cierre.
 
